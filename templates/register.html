@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — Career Guidance System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:     #1a4fa0;
+      --blue-mid: #2563c7;
+      --blue-lt:  #dce9f8;
+      --accent:   #f59e0b;
+      --red:      #dc2626;
+      --green:    #16a34a;
+      --text:     #1e293b;
+      --muted:    #64748b;
+      --border:   #cbd5e1;
+      --white:    #ffffff;
+      --radius:   14px;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f2d6e 0%, #1a4fa0 50%, #2563c7 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(245,158,11,0.1) 0%, transparent 35%);
+      pointer-events: none;
+    }
+
+    .auth-wrap {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .brand-icon { font-size: 44px; display: block; margin-bottom: 8px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+    .brand h1 { font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+    .brand p  { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 36px 36px 32px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25), 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .card-title { font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .card-sub   { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+
+    .flash {
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+    .flash.error  { background: #fef2f2; border: 1px solid #fecaca; color: var(--red); }
+    .flash.success { background: #f0fdf4; border: 1px solid #86efac; color: var(--green); }
+
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--blue-mid);
+      box-shadow: 0 0 0 3px rgba(37,99,199,0.12);
+      background: #fff;
+    }
+
+    .error-msg { font-size: 12px; color: var(--red); margin-top: 5px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* Password strength indicator */
+    .pw-strength { margin-top: 6px; height: 4px; border-radius: 2px; background: #e2e8f0; overflow: hidden; }
+    .pw-bar { height: 100%; width: 0%; border-radius: 2px; transition: width 0.3s, background 0.3s; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-mid));
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.3px;
+      margin-top: 6px;
+    }
+    .btn-submit:hover  { opacity: 0.92; }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .divider { text-align: center; margin: 22px 0; position: relative; color: var(--border); font-size: 12px; }
+    .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: var(--border); }
+    .divider::before { left: 0; }
+    .divider::after  { right: 0; }
+
+    .switch-link { text-align: center; font-size: 13px; color: var(--muted); }
+    .switch-link a { color: var(--blue-mid); font-weight: 600; text-decoration: none; }
+    .switch-link a:hover { text-decoration: underline; }
+
+    .terms { font-size: 11px; color: var(--muted); text-align: center; margin-top: 14px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="brand">
+      <span class="brand-icon">🧠</span>
+      <h1>Career Guidance System</h1>
+      <p>Forward Chaining · Decision Tree · Knowledge Graph</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Create your account</h2>
+      <p class="card-sub">Get personalised AI-powered career recommendations</p>
+
+      {% with messages = get_flashed_messages(category_filter=["error"]) %}
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="flash error">⚠️ {{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div id="api-errors" style="display:none"></div>
+
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" placeholder="e.g. Seline Ochieng" autocomplete="name" required/>
+        <div class="error-msg" id="name-err"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required/>
+        <div class="error-msg" id="email-err"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="At least 6 characters" autocomplete="new-password"
+               oninput="checkStrength(this.value)" required/>
+        <div class="pw-strength"><div class="pw-bar" id="pw-bar"></div></div>
+        <div class="error-msg" id="pass-err"></div>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" placeholder="Repeat your password" autocomplete="new-password" required/>
+        <div class="error-msg" id="conf-err"></div>
+      </div>
+
+      <button class="btn-submit" id="reg-btn" onclick="doRegister()">Create Account</button>
+
+      <p class="terms">By creating an account you agree this is an academic project for educational purposes.</p>
+
+      <div class="divider">or</div>
+
+      <div class="switch-link">
+        Already have an account? <a href="/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') doRegister();
+    });
+
+    function checkStrength(pw) {
+      const bar = document.getElementById('pw-bar');
+      let strength = 0;
+      if (pw.length >= 6)  strength += 25;
+      if (pw.length >= 10) strength += 25;
+      if (/[A-Z]/.test(pw)) strength += 25;
+      if (/[0-9!@#$%^&*]/.test(pw)) strength += 25;
+      bar.style.width = strength + '%';
+      bar.style.background = strength <= 25 ? '#ef4444' :
+                             strength <= 50 ? '#f59e0b' :
+                             strength <= 75 ? '#3b82f6' : '#16a34a';
+    }
+
+    async function doRegister() {
+      const name     = document.getElementById('name').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm  = document.getElementById('confirm').value;
+      const btn      = document.getElementById('reg-btn');
+
+      // Clear all errors
+      ['name','email','pass','conf'].forEach(k => {
+        document.getElementById(k+'-err').classList.remove('show');
+      });
+      document.getElementById('api-errors').style.display = 'none';
+
+      let valid = true;
+      if (!name || name.length < 2) {
+        showErr('name-err', 'Full name must be at least 2 characters.');
+        valid = false;
+      }
+      if (!email || !email.includes('@')) {
+        showErr('email-err', 'Please enter a valid email address.');
+        valid = false;
+      }
+      if (password.length < 6) {
+        showErr('pass-err', 'Password must be at least 6 characters.');
+        valid = false;
+      }
+      if (password !== confirm) {
+        showErr('conf-err', 'Passwords do not match.');
+        valid = false;
+      }
+      if (!valid) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account…';
+
+      try {
+        const res  = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          window.location.href = data.redirect || '/';
+        } else {
+          const errBox = document.getElementById('api-errors');
+          const msgs   = data.errors || [data.error || 'Registration failed.'];
+          errBox.innerHTML = msgs.map(m => `<div class="flash error">⚠️ ${m}</div>`).join('');
+          errBox.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      } catch {
+        const errBox = document.getElementById('api-errors');
+        errBox.innerHTML = '<div class="flash error">⚠️ Could not connect. Is the server running?</div>';
+        errBox.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    }
+
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+  </script>
+</body>
+</html>
