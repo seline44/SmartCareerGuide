@@ -13,8 +13,6 @@ from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime
 import csv, os, pickle, re
-import pandas as pd
-import numpy as np
 
 app = Flask(__name__)
 
@@ -40,11 +38,20 @@ users_col     = db["users"]          # NEW: stores registered users
 
 # ── Load trained Decision Tree (Week 2) ──────────────────────
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "career_model.pkl")
-with open(MODEL_PATH, "rb") as f:
-    saved        = pickle.load(f)
-    DT_MODEL     = saved["model"]
-    DT_ENCODER   = saved["encoder"]
-    FEATURE_COLS = saved["feature_cols"]
+DT_MODEL = None
+DT_ENCODER = None
+FEATURE_COLS = None
+
+
+def load_decision_tree_assets():
+    global DT_MODEL, DT_ENCODER, FEATURE_COLS
+    if DT_MODEL is None:
+        with open(MODEL_PATH, "rb") as f:
+            saved = pickle.load(f)
+        DT_MODEL = saved["model"]
+        DT_ENCODER = saved["encoder"]
+        FEATURE_COLS = saved["feature_cols"]
+    return DT_MODEL, DT_ENCODER, FEATURE_COLS
 
 
 # ============================================================
@@ -247,12 +254,24 @@ def forward_chaining_score(interests, skills, traits):
 def decision_tree_predict(gender, part_time, absence, extracurricular,
                            study_hours, math, history, physics,
                            chemistry, biology, english, geography):
-    row = pd.DataFrame([[
-        gender, part_time, absence, extracurricular, study_hours,
-        math, history, physics, chemistry, biology, english, geography
-    ]], columns=FEATURE_COLS)
-    probs   = DT_MODEL.predict_proba(row)[0]
-    classes = DT_ENCODER.classes_
+    model, encoder, feature_cols = load_decision_tree_assets()
+    values = {
+        "gender": gender,
+        "part_time_job": part_time,
+        "absence_days": absence,
+        "extracurricular_activities": extracurricular,
+        "weekly_self_study_hours": study_hours,
+        "math_score": math,
+        "history_score": history,
+        "physics_score": physics,
+        "chemistry_score": chemistry,
+        "biology_score": biology,
+        "english_score": english,
+        "geography_score": geography,
+    }
+    row = [[values.get(col, 0) for col in feature_cols]]
+    probs = model.predict_proba(row)[0]
+    classes = encoder.classes_
     return dict(zip(classes, probs))
 
 
